@@ -21,7 +21,7 @@ jobs:
         id: find
         run: |
           if [ -f "settings.gradle" ]; then
-            echo "dir=." >> "$GITHUB_OUTPUT"
+            DIR="."
           else
             ZIP=$(find . -maxdepth 2 -name "*.zip" | head -n 1)
             if [ -n "$ZIP" ]; then
@@ -30,11 +30,12 @@ jobs:
             FOUND=$(find . -maxdepth 4 -name "settings.gradle" | head -n 1)
             if [ -z "$FOUND" ]; then
               echo "Không tìm thấy settings.gradle trong repo!"
-              ls -la
               exit 1
             fi
-            echo "dir=$(dirname "$FOUND")" >> "$GITHUB_OUTPUT"
+            DIR=$(dirname "$FOUND")
           fi
+          sed -i 's/fabric_version=.*/fabric_version=0.141.4+1.21.11/' "$DIR/gradle.properties"
+          echo "dir=$DIR" >> "$GITHUB_OUTPUT"
       - name: Build Mod JAR
         working-directory: ${{ steps.find.outputs.dir }}
         run: gradle build --no-daemon
